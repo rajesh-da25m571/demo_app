@@ -1,0 +1,14 @@
+# Dockerfile.frontend
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install explicit micro dependencies
+RUN pip install --no-cache-dir streamlit requests
+
+# Copy app code across into container workspace
+COPY . /app
+
+EXPOSE 8501
+
+ENTRYPOINT ["streamlit", "run", "frontend.py", "--server.port=8501", "--server.address=0.0.0.0"]

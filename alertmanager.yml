@@ -1,0 +1,38 @@
+global:
+  resolve_timeout: 5m
+
+# 1. Routing Engine (Groups and matches incoming alert labels)
+route:
+  group_by: ['alertname', 'instance','cluster']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'default' # Fallback channel if no labels match
+
+  # Child routes for specific evaluation
+  routes:
+    - match:
+        severity: critical
+      receiver: 'critical'
+    - match:
+        severity: warning
+      receiver: 'warning'
+
+# 2. Notification Channels (Where the alerts actually go)
+receivers:
+  - name: 'default'
+    slack_configs:
+      - api_url: 'http://localhost:5002/alert-webhook'
+        channel: '#alerts'
+
+  - name: 'critical'
+    slack_configs:
+      - api_url: 'http://localhost:5002/alert-webhook'
+        channel: '#critical-alerts'
+    #pagerduty_configs:
+    #  - service_key: 'YOUR_PAGERDUTY_KEY'
+
+  - name: 'warning'
+    slack_configs:
+      - api_url: 'http://localhost:5002/alert-webhook'
+        channel: '#warnings'
